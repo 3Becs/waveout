@@ -1,0 +1,44 @@
+name: Compilar
+
+on:
+  push:
+    paths-ignore: ['**.md', 'installer/LEEME.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias en caché
+        uses: actions/cache@v4
+        with:
+          path: terceros
+          key: terceros-${{ hashFiles('scripts/obtener_dependencias.sh') }}
+
+      - name: Obtener dependencias
+        run: bash scripts/obtener_dependencias.sh
+
+      - name: Compilar
+        run: bash scripts/compilar.sh
+
+      - name: Prueba de carga del VST3
+        run: python -I tests/cargar.py
+
+      - name: Empaquetar
+        run: bash scripts/empaquetar.sh "$RUNNER_TEMP/paquete"
+
+      - name: Subir paquete
+        uses: actions/upload-artifact@v4
+        with:
+          name: WaveOut
+          path: ${{ runner.temp }}/paquete/WaveOut/
+          if-no-files-found: error

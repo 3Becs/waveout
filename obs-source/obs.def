@@ -1,0 +1,9 @@
+; Funciones de obs.dll que usa la fuente (existen desde antes de OBS 28).
+; Con esto se genera la biblioteca de enlace sin tener OBS instalado.
+LIBRARY "obs.dll"
+EXPORTS
+bfree
+blog
+bmalloc
+obs_register_source_s
+obs_source_output_audio

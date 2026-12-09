@@ -77,13 +77,9 @@ LIBOBS="$RAIZ/terceros/obs-studio-28/libobs"
 SALOBS="$RAIZ/build/obs"
 mkdir -p "$SALOBS"
 
-# Biblioteca de enlace de obs.dll: basta generarla una vez, con cualquier OBS
-# instalado (solo se usan cinco funciones que existen desde hace años).
-if [ ! -f "$SALOBS/libobs.a" ]; then
-  OBSDLL="${OBSDLL:-C:/Program Files/obs-studio/bin/64bit/obs.dll}"
-  echo "Biblioteca de enlace de OBS (desde $OBSDLL):"
-  (cd "$SALOBS" && "$BIN/gendef.exe" "$OBSDLL" &&     "$BIN/dlltool.exe" -m i386:x86-64 -d obs.def -l libobs.a -D obs.dll)
-fi
+# Biblioteca de enlace de obs.dll, a partir de la lista de funciones que usa la
+# fuente (obs-source/obs.def). No hace falta tener OBS instalado para compilar.
+"$BIN/dlltool.exe" -m i386:x86-64 -d "$RAIZ/obs-source/obs.def" -l "$SALOBS/libobs.a" -D obs.dll
 
 echo "Fuente de OBS:"
 "$CC" -std=c17 -O2 -DNDEBUG -DUNICODE -D_UNICODE -Wall -Wno-unknown-pragmas -Wno-macro-redefined   -I"$RAIZ/obs-source/compat" -I"$LIBOBS" -I"$RAIZ/shared"   -shared -static -s -o "$SALOBS/waveout.dll" "$RAIZ/obs-source/waveout.c"   -L"$SALOBS" -lobs -lavrt -ladvapi32
