@@ -1,0 +1,22 @@
+Codigo fuente de la fuente de OBS "Cubase a OBS"
+================================================
+
+Licencia: GNU GPL version 2 o posterior (ver COPYING).
+
+Archivos:
+  cubase_a_obs.c   la fuente de OBS
+  canal.h          formato de la memoria compartida por la que llega el audio
+  obsconfig.h      sustituto del archivo que CMake genera al compilar OBS
+
+Para compilar hacen falta los encabezados de libobs (carpeta libobs del
+repositorio de OBS Studio, etiqueta 28.0.0 o posterior) y una biblioteca de
+enlace de obs.dll. Con llvm-mingw (clang):
+
+  gendef "C:/Program Files/obs-studio/bin/64bit/obs.dll"
+  dlltool -m i386:x86-64 -d obs.def -l libobs.a -D obs.dll
+  x86_64-w64-mingw32-clang -std=c17 -O2 -DNDEBUG -DUNICODE -D_UNICODE \
+    -I. -I<obs-studio>/libobs -shared -static -s -o cubase-a-obs.dll \
+    cubase_a_obs.c -L. -lobs -lavrt -ladvapi32
+
+Instalar: copiar cubase-a-obs.dll a
+  %ProgramData%\obs-studio\plugins\cubase-a-obs\bin\64bit\

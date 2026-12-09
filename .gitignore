@@ -1,0 +1,11 @@
+# Dependencias descargadas (scripts/obtener_dependencias.sh)
+terceros/
+# Resultado de compilar y de probar
+build/
+*.o
+*.obj
+*.dll
+*.vst3
+*.zip
+__pycache__/
+*.pyc
