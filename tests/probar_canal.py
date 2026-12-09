@@ -1,4 +1,4 @@
-# Lee el canal de «Cubase a OBS» igual que lo hace la fuente de OBS y dice si el
+# Lee el canal de «Plugout» igual que lo hace la fuente de OBS y dice si el
 # audio llega completo y a tiempo. Sirve para probar el plugin VST3 sin abrir OBS.
 #
 # Uso:  python probar_canal.py [segundos=20] [tono_hz=3000]
@@ -17,7 +17,7 @@ qf = ctypes.c_int64(); k32.QueryPerformanceFrequency(ctypes.byref(qf)); QF = qf.
 def qpc():
     v = ctypes.c_int64(); k32.QueryPerformanceCounter(ctypes.byref(v)); return v.value
 
-m = mmap.mmap(-1, TAM, tagname=r"Local\CubaseAOBS_canal_v1")
+m = mmap.mmap(-1, TAM, tagname=r"Local\Plugout_canal_v1")
 datos = np.frombuffer(m, dtype=np.float32, count=CUADROS * 2, offset=CAB).reshape(CUADROS, 2)
 
 def foto():

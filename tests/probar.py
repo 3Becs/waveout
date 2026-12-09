@@ -1,4 +1,4 @@
-# Prueba de «Cubase a OBS» sin Cubase: Python hace de anfitrión VST3.
+# Prueba de «Plugout» sin DAW: Python hace de anfitrión VST3.
 # Carga el plugin, le pasa un tono a ritmo de tiempo real y lee el medidor de
 # Windows del cable para comprobar que el audio llega. Al final imprime lo que
 # el plugin dejó en su registro (cortes, colchón, ajuste de reloj).
@@ -13,7 +13,7 @@ from ctypes import (POINTER, Structure, WINFUNCTYPE, byref, c_char, c_double, c_
                     c_uint8, c_uint16, c_uint32, c_uint64, c_void_p, c_wchar_p, cast)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = os.path.join(RAIZ, "build", "CubaseAOBS.vst3", "Contents", "x86_64-win", "CubaseAOBS.vst3")
+PLUGIN = os.path.join(RAIZ, "build", "Plugout.vst3", "Contents", "x86_64-win", "Plugout.vst3")
 args = sys.argv[1:]
 BLOQUE = int(args[0]) if len(args) > 0 else 256
 SEGUNDOS = float(args[1]) if len(args) > 1 else 20.0
@@ -120,7 +120,7 @@ def pico(medidor):
 
 # ---------------------------------------------------------------- anfitrión
 def main():
-    registro = os.path.join(os.environ["LOCALAPPDATA"], "CubaseAOBS", "registro.txt")
+    registro = os.path.join(os.environ["LOCALAPPDATA"], "Plugout", "registro.txt")
     largo_previo = os.path.getsize(registro) if os.path.exists(registro) else 0
 
     mods = medidores()
@@ -160,7 +160,7 @@ def main():
                  byref(estereo), 1))
     llamar(comp, 10, c_int32, (c_int32, c_int32, c_int32, c_uint8), 0, 0, 0, 1)
     llamar(comp, 10, c_int32, (c_int32, c_int32, c_int32, c_uint8), 0, 1, 0, 1)
-    print("latencia que declara a Cubase:", llamar(proc, 6, c_uint32, ()), "muestras")
+    print("latencia que declara al DAW:", llamar(proc, 6, c_uint32, ()), "muestras")
 
     ajuste = ProcessSetup(0, 0, BLOQUE, FREC)
     llamar(proc, 7, c_int32, (POINTER(ProcessSetup),), byref(ajuste))
@@ -185,7 +185,7 @@ def main():
 
     frec_host = FREC * (1.0 + PPM * 1e-6)
     total = int(SEGUNDOS * FREC / BLOQUE)
-    pausa_en = total // 2          # a la mitad, 2 s sin llamar a process (Cubase en pausa)
+    pausa_en = total // 2          # a la mitad, 2 s sin llamar a process (el DAW en pausa)
     peor = 0.0
     intacto = True
     picos_in, picos_out = [], []
@@ -218,7 +218,7 @@ def main():
             if m_out:
                 picos_out.append(pico(m_out))
         if b == pausa_en:
-            print("  (pausa de 2 s sin audio, como cuando Cubase se detiene)")
+            print("  (pausa de 2 s sin audio, como cuando el DAW se detiene)")
             time.sleep(2.0)
             t0 += time.perf_counter() - (t0 + b * BLOQUE / frec_host)
             proximo_pico = time.perf_counter() - t0 + 1.0

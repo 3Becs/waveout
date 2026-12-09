@@ -1,4 +1,4 @@
-// Canal de «Cubase a OBS»: memoria compartida entre el plugin VST3 (escribe) y la
+// Canal de «Plugout»: memoria compartida entre el plugin VST3 (escribe) y la
 // fuente de OBS (lee). Un solo escritor, un solo lector, sin candados.
 //
 // Formato (versión 1):
@@ -9,16 +9,16 @@
 // después. Con eso el lector puede sellar cada bloque sin adivinar.
 //
 // Sirve igual en C y en C++.
-#ifndef CUBASE_A_OBS_CANAL_H
-#define CUBASE_A_OBS_CANAL_H
+#ifndef PLUGOUT_CANAL_H
+#define PLUGOUT_CANAL_H
 
 #include <windows.h>
 #include <sddl.h>
 #include <stdint.h>
 #include <string.h>
 
-#define CANAL_NOMBRE L"Local\\CubaseAOBS_canal_v1"
-#define CANAL_EVENTO L"Local\\CubaseAOBS_evento_v1"
+#define CANAL_NOMBRE L"Local\\Plugout_canal_v1"
+#define CANAL_EVENTO L"Local\\Plugout_evento_v1"
 #define CANAL_MARCA 0x4F324143u /* "CA2O" */
 #define CANAL_VERSION 1u
 #define CANAL_CUADROS 65536u /* potencia de dos */

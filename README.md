@@ -1,29 +1,30 @@
-# Cubase a OBS
+# Plugout
 
-Lleva el audio del Master de Cubase a OBS sin cable virtual ni driver. Son dos piezas:
+Lleva el audio del Master de un DAW a OBS sin cable virtual ni driver. Antes se llamaba
+«Cubase a OBS»; solo está probado en Cubase, pero es un VST3 estándar. Son dos piezas:
 
-- **Plugin VST3** (cerrado, de 3Becs): va de último insert en el Master de Cubase. Deja
+- **Plugin VST3** (cerrado, de 3Becs): va de último insert en el Master del DAW. Deja
   pasar el audio intacto y manda una copia a OBS por memoria compartida. Si VB-Cable está
   instalado, también la manda a `CABLE Input`, como la versión 1.0.
-- **Fuente de OBS** (GPL, por usar libobs): aparece en OBS como «Cubase a OBS» y entrega
+- **Fuente de OBS** (GPL, por usar libobs): aparece en OBS como «Plugout» y entrega
   a OBS lo que llega por la memoria compartida.
 
 ## Dónde queda instalado
 
 | Pieza | Ruta |
 |---|---|
-| Plugin VST3 | `C:\Program Files\Common Files\VST3\CubaseAOBS.vst3` |
-| Fuente de OBS | `C:\ProgramData\obs-studio\plugins\cubase-a-obs\bin\64bit\cubase-a-obs.dll` |
-| Registro del plugin | `%LOCALAPPDATA%\CubaseAOBS\registro.txt` |
-| Registro de la fuente | `%LOCALAPPDATA%\CubaseAOBS\registro_obs.txt` |
+| Plugin VST3 | `C:\Program Files\Common Files\VST3\Plugout.vst3` |
+| Fuente de OBS | `C:\ProgramData\obs-studio\plugins\plugout\bin\64bit\plugout.dll` |
+| Registro del plugin | `%LOCALAPPDATA%\Plugout\registro.txt` |
+| Registro de la fuente | `%LOCALAPPDATA%\Plugout\registro_obs.txt` |
 
-Para mandar al cable por otro dispositivo de salida: `%USERPROFILE%\CubaseAOBS.txt` con un
+Para mandar al cable por otro dispositivo de salida: `%USERPROFILE%\Plugout.txt` con un
 trozo del nombre del dispositivo en la primera línea.
 
 ## Cómo funciona
 
 ```
-Cubase (hilo de audio) ──► anillo interno ──┬─► hilo del canal ──► memoria compartida ──► fuente de OBS
+DAW (hilo de audio) ────► anillo interno ──┬─► hilo del canal ──► memoria compartida ──► fuente de OBS
                                             └─► WASAPI (miniaudio) ──► CABLE Input (si existe)
 ```
 
@@ -50,7 +51,7 @@ La fuente de OBS se compila contra los encabezados de **OBS 28** (`terceros/obs-
 a propósito: OBS rechaza los plugins hechos con una versión más nueva que la suya, y así
 carga en OBS 28 y en todos los posteriores (probado en 33.0.1). 
 
-## Probar sin Cubase
+## Probar sin DAW
 
 ```bash
 PYTHONIOENCODING=utf-8 python -I tests/probar.py 256 20 150 48000
@@ -70,7 +71,7 @@ PYTHONIOENCODING=utf-8 python -I tests/probar_canal.py 16 3000        # en otra 
 bash scripts/empaquetar.sh
 ```
 
-Deja `Cubase a OBS\` y `Cubase a OBS.zip` en Descargas, con instalador, desinstalador,
+Deja `Plugout\` y `Plugout.zip` en Descargas, con instalador, desinstalador,
 LEEME y el código de la fuente de OBS (la GPL obliga a entregarlo). Los textos del paquete
 están en `installer/`.
 
@@ -93,5 +94,5 @@ Licencias: ver `NOTICE.md`.
 - `vst3/enviador.cpp`: anillo sin candados, los dos lectores con remuestreo fino, el hilo
   del canal y la salida WASAPI al cable.
 - `shared/canal.h`: memoria compartida entre el plugin y la fuente de OBS.
-- `obs-source/cubase_a_obs.c`: la fuente de OBS.
+- `obs-source/plugout.c`: la fuente de OBS.
 - `obs-source/compat/obsconfig.h`: sustituto del archivo que CMake genera al compilar OBS.

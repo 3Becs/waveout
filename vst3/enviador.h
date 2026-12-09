@@ -1,5 +1,5 @@
-// Enviador: recibe el audio del hilo de Cubase y lo saca por un dispositivo de
-// Windows (el cable virtual) desde su propio hilo, sin frenar nunca a Cubase.
+// Enviador: recibe el audio del hilo del DAW y lo saca por un dispositivo de
+// Windows (el cable virtual) desde su propio hilo, sin frenar nunca al DAW.
 #pragma once
 
 class Enviador

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Fuente de audio «Cubase a OBS» para OBS Studio.
+// Fuente de audio «Plugout» para OBS Studio.
 //
-// Lee el audio que el plugin VST3 «Cubase a OBS» deja en memoria compartida
+// Lee el audio que el plugin VST3 «Plugout» deja en memoria compartida
 // (formato en ../shared/canal.h) y lo entrega a OBS. El audio ya llega acompasado
 // al reloj del sistema, así que aquí solo se copia y se sella con su hora.
 #include <obs-module.h>
@@ -18,18 +18,18 @@
 
 OBS_DECLARE_MODULE()
 
-#define VERSION_FUENTE "1.1.0"
+#define VERSION_FUENTE "1.2.0"
 #define TROZO 1024u               /* cuadros por entrega a OBS como máximo */
 #define SEGUNDOS_ENTRE_INFORMES 30 /* cada cuánto se anota el estado */
 
 MODULE_EXPORT const char *obs_module_name(void)
 {
-	return "Cubase a OBS";
+	return "Plugout";
 }
 
 MODULE_EXPORT const char *obs_module_description(void)
 {
-	return "Recibe el audio del plugin VST3 «Cubase a OBS» sin cable virtual.";
+	return "Recibe el audio del plugin VST3 «Plugout» sin cable virtual.";
 }
 
 struct fuente {
@@ -38,7 +38,7 @@ struct fuente {
 	HANDLE parar;
 };
 
-/* Registro corto en %LOCALAPPDATA%\CubaseAOBS\registro_obs.txt. */
+/* Registro corto en %LOCALAPPDATA%\Plugout\registro_obs.txt. */
 static void anotar(const char *formato, ...)
 {
 	char ruta[MAX_PATH];
@@ -53,7 +53,7 @@ static void anotar(const char *formato, ...)
 
 	if (!base)
 		return;
-	snprintf(dir, sizeof(dir), "%s\\CubaseAOBS", base);
+	snprintf(dir, sizeof(dir), "%s\\Plugout", base);
 	CreateDirectoryA(dir, NULL);
 	snprintf(ruta, sizeof(ruta), "%s\\registro_obs.txt", dir);
 
@@ -135,8 +135,8 @@ static DWORD WINAPI hilo_lector(LPVOID parametro)
 		if (!vivo) {
 			if (enganchado) {
 				enganchado = 0;
-				anotar("PAUSA: el plugin de Cubase dejo de enviar");
-				blog(LOG_INFO, "[cubase-a-obs] el plugin de Cubase dejo de enviar");
+				anotar("PAUSA: el plugin del DAW dejo de enviar");
+				blog(LOG_INFO, "[plugout] el plugin del DAW dejo de enviar");
 			}
 			continue;
 		}
@@ -151,8 +151,8 @@ static DWORD WINAPI hilo_lector(LPVOID parametro)
 			pico = 0.f;
 			atraso_suma = atraso_max = 0.0;
 			informe_qpc = ahora;
-			anotar("INICIO: recibiendo de Cubase a %u Hz", foto.frecuencia);
-			blog(LOG_INFO, "[cubase-a-obs] recibiendo de Cubase a %u Hz", foto.frecuencia);
+			anotar("INICIO: recibiendo del DAW a %u Hz", foto.frecuencia);
+			blog(LOG_INFO, "[plugout] recibiendo del DAW a %u Hz", foto.frecuencia);
 			continue;
 		}
 
@@ -254,7 +254,7 @@ static DWORD WINAPI hilo_lector(LPVOID parametro)
 static const char *fuente_nombre(void *sin_uso)
 {
 	UNUSED_PARAMETER(sin_uso);
-	return "Cubase a OBS";
+	return "Plugout";
 }
 
 static void fuente_destruir(void *datos)
@@ -279,7 +279,7 @@ static void *fuente_crear(obs_data_t *ajustes, obs_source_t *source)
 	f->parar = CreateEventW(NULL, TRUE, FALSE, NULL);
 	f->hilo = f->parar ? CreateThread(NULL, 0, hilo_lector, f, 0, NULL) : NULL;
 	if (!f->hilo) {
-		blog(LOG_ERROR, "[cubase-a-obs] no se pudo crear el hilo lector");
+		blog(LOG_ERROR, "[plugout] no se pudo crear el hilo lector");
 		fuente_destruir(f);
 		return NULL;
 	}
@@ -287,7 +287,7 @@ static void *fuente_crear(obs_data_t *ajustes, obs_source_t *source)
 }
 
 static struct obs_source_info fuente_info = {
-	.id = "cubase_a_obs",
+	.id = "plugout",
 	.type = OBS_SOURCE_TYPE_INPUT,
 	.output_flags = OBS_SOURCE_AUDIO | OBS_SOURCE_DO_NOT_DUPLICATE,
 	.get_name = fuente_nombre,
@@ -299,6 +299,6 @@ static struct obs_source_info fuente_info = {
 bool obs_module_load(void)
 {
 	obs_register_source(&fuente_info);
-	blog(LOG_INFO, "[cubase-a-obs] fuente «Cubase a OBS» %s lista", VERSION_FUENTE);
+	blog(LOG_INFO, "[plugout] fuente «Plugout» %s lista", VERSION_FUENTE);
 	return true;
 }

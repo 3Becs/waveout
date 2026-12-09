@@ -1,10 +1,10 @@
-// Motor de «Cubase a OBS».
+// Motor de «Plugout».
 //
-// El hilo de audio de Cubase escribe en un anillo sin candados. De ese anillo
+// El hilo de audio del DAW escribe en un anillo sin candados. De ese anillo
 // leen dos salidas, cada una con su hilo:
-//   - el canal de OBS: memoria compartida que lee la fuente «Cubase a OBS» de OBS;
+//   - el canal de OBS: memoria compartida que lee la fuente «Plugout» de OBS;
 //   - el cable virtual (CABLE Input), solo si está instalado.
-// El reloj de la interfaz de Cubase no va exactamente igual que el del sistema ni
+// El reloj de la interfaz del DAW no va exactamente igual que el del sistema ni
 // que el del cable, así que cada salida remuestrea unas pocas partes por millón
 // para que el anillo ni se vacíe ni se llene: sin eso habría un chasquido cada
 // tantos minutos.
@@ -103,7 +103,7 @@ std::string carpetaDeDatos ()
 	const char* base = std::getenv ("LOCALAPPDATA");
 	if (!base)
 		return std::string ();
-	std::string dir = std::string (base) + "\\CubaseAOBS";
+	std::string dir = std::string (base) + "\\Plugout";
 	CreateDirectoryA (dir.c_str (), nullptr);
 	return dir;
 }
@@ -136,14 +136,14 @@ void anotar (const char* formato, ...)
 	std::fclose (f);
 }
 
-// Si existe %USERPROFILE%\CubaseAOBS.txt, su primera línea es un trozo del nombre
+// Si existe %USERPROFILE%\Plugout.txt, su primera línea es un trozo del nombre
 // del dispositivo de salida que se quiere usar en vez del cable.
 std::string dispositivoPedido ()
 {
 	const char* perfil = std::getenv ("USERPROFILE");
 	if (!perfil)
 		return std::string ();
-	std::string ruta = std::string (perfil) + "\\CubaseAOBS.txt";
+	std::string ruta = std::string (perfil) + "\\Plugout.txt";
 	FILE* f = std::fopen (ruta.c_str (), "r");
 	if (!f)
 		return std::string ();
@@ -206,7 +206,7 @@ struct Lector
 	}
 
 	// `medir` va en falso cuando el pedido no dice nada del ritmo normal (por
-	// ejemplo, con Cubase en pausa): así no infla el colchón al reanudar.
+	// ejemplo, con el DAW en pausa): así no infla el colchón al reanudar.
 	void entregar (const float* a, uint64_t tope, int bloqueHost, double frecuencia, float* salida,
 	               uint32_t cuadros, bool medir = true);
 };
@@ -345,7 +345,7 @@ struct Enviador::Impl
 	std::atomic<bool> activo {false};
 	double frecuencia = 48000.0;
 
-	// Solo los toca el hilo de Cubase.
+	// Solo los toca el hilo del DAW.
 	int bloqueActual = 0;
 	int bloquePrevio = 0;
 	int cuadrosVentana = 0;
@@ -422,8 +422,8 @@ void Enviador::Impl::hiloCanal ()
 
 	while (correr.load (std::memory_order_acquire))
 	{
-		// Si nadie despierta al hilo es que Cubase no está mandando audio. El
-		// ritmo solo se mide con Cubase andando: ni en pausa ni en la primera
+		// Si nadie despierta al hilo es que el DAW no está mandando audio. El
+		// ritmo solo se mide con el DAW andando: ni en pausa ni en la primera
 		// vuelta al reanudar, que llega con el atraso de la espera.
 		const bool hayAudioNuevo = WaitForSingleObject (despertar, 20) == WAIT_OBJECT_0;
 		const bool ritmoNormal = hayAudioNuevo && veniaConAudio;
@@ -534,7 +534,7 @@ bool Enviador::Impl::abrirCanal ()
 		cerrarCanal ();
 		return false;
 	}
-	anotar ("INICIO: canal de OBS abierto  Cubase %u Hz", static_cast<unsigned> (frecuencia + 0.5));
+	anotar ("INICIO: canal de OBS abierto  DAW %u Hz", static_cast<unsigned> (frecuencia + 0.5));
 	return true;
 }
 
@@ -603,7 +603,7 @@ bool Enviador::Impl::abrirCable ()
 			if (std::strstr (salidas[i].name, pedido.c_str ()))
 				elegido = static_cast<int> (i);
 		if (elegido < 0)
-			anotar ("AVISO: no existe el dispositivo pedido en CubaseAOBS.txt (%s); se busca el cable",
+			anotar ("AVISO: no existe el dispositivo pedido en Plugout.txt (%s); se busca el cable",
 			        pedido.c_str ());
 	}
 	for (ma_uint32 i = 0; i < numSalidas && elegido < 0; ++i)
@@ -652,7 +652,7 @@ bool Enviador::Impl::abrirCable ()
 	}
 
 	hayCable.store (true, std::memory_order_release);
-	anotar ("INICIO: cable «%s»  Cubase %u Hz  cable %u Hz  periodo del cable %u cuadros%s", nombre.c_str (),
+	anotar ("INICIO: cable «%s»  DAW %u Hz  cable %u Hz  periodo del cable %u cuadros%s", nombre.c_str (),
 	        cfg.sampleRate, frecuenciaReal, periodoReal,
 	        frecuenciaReal != cfg.sampleRate ? "  (AVISO: frecuencias distintas, Windows convierte)" : "");
 	return true;
@@ -728,7 +728,7 @@ void Enviador::detener ()
 		const Lector& l = p->obs;
 		if (canalFueMio)
 			anotar ("FIN canal de OBS: cortes %u  resincronias %u  reanclajes %u  ajuste %d ppm  "
-			        "colchon %.1f ms (objetivo %.1f ms)  bloque de Cubase %d  pedido %d",
+			        "colchon %.1f ms (objetivo %.1f ms)  bloque del DAW %d  pedido %d",
 			        l.cortes.load (), l.resincronias.load (), p->reanclajes.load (), l.ajustePpm.load (),
 			        l.llenadoCuadros.load () * ms, l.objetivoCuadros.load () * ms, p->bloqueHost.load (),
 			        l.periodoVisto.load ());
@@ -739,7 +739,7 @@ void Enviador::detener ()
 	{
 		const Lector& l = p->cable;
 		anotar ("FIN cable: cortes %u  resincronias %u  ajuste %d ppm  colchon %.1f ms (objetivo %.1f ms)  "
-		        "bloque de Cubase %d  periodo %d",
+		        "bloque del DAW %d  periodo %d",
 		        l.cortes.load (), l.resincronias.load (), l.ajustePpm.load (), l.llenadoCuadros.load () * ms,
 		        l.objetivoCuadros.load () * ms, p->bloqueHost.load (), l.periodoVisto.load ());
 	}

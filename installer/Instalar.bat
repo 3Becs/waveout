@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Instalar Cubase a OBS
+title Instalar Plugout
 net session >nul 2>&1
 if %errorlevel% neq 0 (
   echo Pidiendo permiso de administrador...
@@ -8,12 +8,12 @@ if %errorlevel% neq 0 (
   exit /b
 )
 
-set "VST_ORIGEN=%~dp0CubaseAOBS.vst3"
-set "VST_DESTINO=%CommonProgramFiles%\VST3\CubaseAOBS.vst3"
-set "OBS_ORIGEN=%~dp0OBS\cubase-a-obs.dll"
-set "OBS_DESTINO=%ProgramData%\obs-studio\plugins\cubase-a-obs\bin\64bit"
+set "VST_ORIGEN=%~dp0Plugout.vst3"
+set "VST_DESTINO=%CommonProgramFiles%\VST3\Plugout.vst3"
+set "OBS_ORIGEN=%~dp0OBS\plugout.dll"
+set "OBS_DESTINO=%ProgramData%\obs-studio\plugins\plugout\bin\64bit"
 
-if not exist "%VST_ORIGEN%\Contents\x86_64-win\CubaseAOBS.vst3" goto incompleto
+if not exist "%VST_ORIGEN%\Contents\x86_64-win\Plugout.vst3" goto incompleto
 if not exist "%OBS_ORIGEN%" goto incompleto
 
 tasklist /FI "IMAGENAME eq obs64.exe" 2>nul | find /I "obs64.exe" >nul
@@ -23,10 +23,14 @@ if %errorlevel% equ 0 (
   exit /b 1
 )
 
-echo Instalando el plugin de Cubase (VST3)...
+rem Quita la version con el nombre anterior ("Cubase a OBS"), si esta.
+if exist "%CommonProgramFiles%\VST3\CubaseAOBS.vst3" rmdir /S /Q "%CommonProgramFiles%\VST3\CubaseAOBS.vst3"
+if exist "%ProgramData%\obs-studio\plugins\cubase-a-obs" rmdir /S /Q "%ProgramData%\obs-studio\plugins\cubase-a-obs"
+
+echo Instalando el plugin del DAW (VST3)...
 xcopy "%VST_ORIGEN%" "%VST_DESTINO%\" /E /I /Y /Q >nul
 if %errorlevel% neq 0 (
-  echo Fallo la copia del plugin VST3. Cierra Cubase y vuelve a intentarlo.
+  echo Fallo la copia del plugin VST3. Cierra el DAW y vuelve a intentarlo.
   pause
   exit /b 1
 )
@@ -42,12 +46,12 @@ if %errorlevel% neq 0 (
 
 echo.
 echo Listo.
-echo   Plugin de Cubase: %VST_DESTINO%
-echo   Fuente de OBS:    %OBS_DESTINO%
+echo   Plugin del DAW:  %VST_DESTINO%
+echo   Fuente de OBS:   %OBS_DESTINO%
 echo.
 echo Siguiente paso:
-echo   1. En Cubase, agrega "Cubase a OBS" como ultimo insert del Master.
-echo   2. En OBS, Fuentes -^> + -^> "Cubase a OBS".
+echo   1. En tu DAW, agrega "Plugout" como ultimo insert del Master.
+echo   2. En OBS, Fuentes -^> + -^> "Plugout".
 echo Los detalles estan en LEEME.txt.
 echo.
 pause

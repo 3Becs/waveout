@@ -1,5 +1,5 @@
-// «Cubase a OBS»: efecto VST3 sin interfaz. Deja pasar el audio intacto y manda
-// una copia a OBS: por memoria compartida a la fuente «Cubase a OBS» de OBS y,
+// «Plugout»: efecto VST3 sin interfaz. Deja pasar el audio intacto y manda
+// una copia a OBS: por memoria compartida a la fuente «Plugout» de OBS y,
 // si está instalado, también al cable virtual (CABLE Input).
 #include "public.sdk/source/main/pluginfactory.h"
 #include "public.sdk/source/vst/vstaudioeffect.h"
@@ -70,7 +70,7 @@ public:
 
 		const size_t bytes = sizeof (float) * static_cast<size_t> (datos.numSamples);
 
-		// El audio de Cubase pasa tal cual.
+		// El audio del DAW pasa tal cual.
 		for (int32 c = 0; c < salida.numChannels; ++c)
 		{
 			float* destino = salida.channelBuffers32[c];
@@ -112,11 +112,11 @@ public:
 BEGIN_FACTORY_DEF ("3Becs", "", "")
 
 DEF_CLASS2 (INLINE_UID_FROM_FUID (kProcesadorUID), PClassInfo::kManyInstances, kVstAudioEffectClass,
-            "Cubase a OBS", Vst::kDistributable, Vst::PlugType::kFxTools, "1.1.0", kVstVersionString,
+            "Plugout", Vst::kDistributable, Vst::PlugType::kFxTools, "1.2.0", kVstVersionString,
             Procesador::createInstance)
 
 DEF_CLASS2 (INLINE_UID_FROM_FUID (kControladorUID), PClassInfo::kManyInstances,
-            kVstComponentControllerClass, "Cubase a OBS (control)", 0, "", "1.1.0", kVstVersionString,
+            kVstComponentControllerClass, "Plugout (control)", 0, "", "1.2.0", kVstVersionString,
             Controlador::createInstance)
 
 END_FACTORY
