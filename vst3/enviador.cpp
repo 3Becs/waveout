@@ -1,8 +1,8 @@
-// Motor de «Plugout».
+// Motor de «WaveOut».
 //
 // El hilo de audio del DAW escribe en un anillo sin candados. De ese anillo
 // leen dos salidas, cada una con su hilo:
-//   - el canal de OBS: memoria compartida que lee la fuente «Plugout» de OBS;
+//   - el canal de OBS: memoria compartida que lee la fuente «WaveOut» de OBS;
 //   - el cable virtual (CABLE Input), solo si está instalado.
 // El reloj de la interfaz del DAW no va exactamente igual que el del sistema ni
 // que el del cable, así que cada salida remuestrea unas pocas partes por millón
@@ -103,7 +103,7 @@ std::string carpetaDeDatos ()
 	const char* base = std::getenv ("LOCALAPPDATA");
 	if (!base)
 		return std::string ();
-	std::string dir = std::string (base) + "\\Plugout";
+	std::string dir = std::string (base) + "\\WaveOut";
 	CreateDirectoryA (dir.c_str (), nullptr);
 	return dir;
 }
@@ -136,14 +136,14 @@ void anotar (const char* formato, ...)
 	std::fclose (f);
 }
 
-// Si existe %USERPROFILE%\Plugout.txt, su primera línea es un trozo del nombre
+// Si existe %USERPROFILE%\WaveOut.txt, su primera línea es un trozo del nombre
 // del dispositivo de salida que se quiere usar en vez del cable.
 std::string dispositivoPedido ()
 {
 	const char* perfil = std::getenv ("USERPROFILE");
 	if (!perfil)
 		return std::string ();
-	std::string ruta = std::string (perfil) + "\\Plugout.txt";
+	std::string ruta = std::string (perfil) + "\\WaveOut.txt";
 	FILE* f = std::fopen (ruta.c_str (), "r");
 	if (!f)
 		return std::string ();
@@ -603,7 +603,7 @@ bool Enviador::Impl::abrirCable ()
 			if (std::strstr (salidas[i].name, pedido.c_str ()))
 				elegido = static_cast<int> (i);
 		if (elegido < 0)
-			anotar ("AVISO: no existe el dispositivo pedido en Plugout.txt (%s); se busca el cable",
+			anotar ("AVISO: no existe el dispositivo pedido en WaveOut.txt (%s); se busca el cable",
 			        pedido.c_str ());
 	}
 	for (ma_uint32 i = 0; i < numSalidas && elegido < 0; ++i)

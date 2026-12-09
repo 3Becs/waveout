@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila «Plugout»: el plugin VST3 y la fuente de OBS.
+# Compila «WaveOut»: el plugin VST3 y la fuente de OBS.
 # Uso, desde Git Bash:  bash scripts/compilar.sh
 #
 # La fuente de OBS se compila contra los encabezados de OBS 28 a propósito:
@@ -12,7 +12,7 @@ SDK="$RAIZ/terceros/vst3sdk"
 MA="$RAIZ/terceros/miniaudio"
 CXX="$(ls "$RAIZ"/terceros/llvm-mingw-2025/llvm-mingw-*/bin/x86_64-w64-mingw32-clang++.exe | head -1)"
 OBJ="$RAIZ/build/obj"
-SAL="$RAIZ/build/Plugout.vst3/Contents/x86_64-win"
+SAL="$RAIZ/build/WaveOut.vst3/Contents/x86_64-win"
 mkdir -p "$OBJ" "$SAL"
 
 BANDERAS=(-std=c++17 -O2 -DRELEASE=1 -DNDEBUG -DUNICODE -D_UNICODE -DNOMINMAX
@@ -65,8 +65,8 @@ compila "$RAIZ/vst3/enviador.cpp" "$OBJ/enviador.o"
 compila "$RAIZ/vst3/plugin.cpp" "$OBJ/plugin.o"
 
 echo "Enlace:"
-"$CXX" -shared -static -s -o "$SAL/Plugout.vst3" "${OBJETOS[@]}"   -lole32 -luuid -lwinmm -lshell32 -lavrt -ladvapi32
-ls -la "$SAL/Plugout.vst3"
+"$CXX" -shared -static -s -o "$SAL/WaveOut.vst3" "${OBJETOS[@]}"   -lole32 -luuid -lwinmm -lshell32 -lavrt -ladvapi32
+ls -la "$SAL/WaveOut.vst3"
 
 # ---------------------------------------------------------------------------
 # Fuente de OBS
@@ -86,5 +86,5 @@ if [ ! -f "$SALOBS/libobs.a" ]; then
 fi
 
 echo "Fuente de OBS:"
-"$CC" -std=c17 -O2 -DNDEBUG -DUNICODE -D_UNICODE -Wall -Wno-unknown-pragmas -Wno-macro-redefined   -I"$RAIZ/obs-source/compat" -I"$LIBOBS" -I"$RAIZ/shared"   -shared -static -s -o "$SALOBS/plugout.dll" "$RAIZ/obs-source/plugout.c"   -L"$SALOBS" -lobs -lavrt -ladvapi32
-ls -la "$SALOBS/plugout.dll"
+"$CC" -std=c17 -O2 -DNDEBUG -DUNICODE -D_UNICODE -Wall -Wno-unknown-pragmas -Wno-macro-redefined   -I"$RAIZ/obs-source/compat" -I"$LIBOBS" -I"$RAIZ/shared"   -shared -static -s -o "$SALOBS/waveout.dll" "$RAIZ/obs-source/waveout.c"   -L"$SALOBS" -lobs -lavrt -ladvapi32
+ls -la "$SALOBS/waveout.dll"

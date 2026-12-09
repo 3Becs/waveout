@@ -1,4 +1,4 @@
-# Plugout
+# WaveOut
 
 Lleva el audio del Master de un DAW a OBS sin cable virtual ni driver. Antes se llamaba
 «Cubase a OBS»; solo está probado en Cubase, pero es un VST3 estándar. Son dos piezas:
@@ -6,19 +6,19 @@ Lleva el audio del Master de un DAW a OBS sin cable virtual ni driver. Antes se 
 - **Plugin VST3** (cerrado, de 3Becs): va de último insert en el Master del DAW. Deja
   pasar el audio intacto y manda una copia a OBS por memoria compartida. Si VB-Cable está
   instalado, también la manda a `CABLE Input`, como la versión 1.0.
-- **Fuente de OBS** (GPL, por usar libobs): aparece en OBS como «Plugout» y entrega
+- **Fuente de OBS** (GPL, por usar libobs): aparece en OBS como «WaveOut» y entrega
   a OBS lo que llega por la memoria compartida.
 
 ## Dónde queda instalado
 
 | Pieza | Ruta |
 |---|---|
-| Plugin VST3 | `C:\Program Files\Common Files\VST3\Plugout.vst3` |
-| Fuente de OBS | `C:\ProgramData\obs-studio\plugins\plugout\bin\64bit\plugout.dll` |
-| Registro del plugin | `%LOCALAPPDATA%\Plugout\registro.txt` |
-| Registro de la fuente | `%LOCALAPPDATA%\Plugout\registro_obs.txt` |
+| Plugin VST3 | `C:\Program Files\Common Files\VST3\WaveOut.vst3` |
+| Fuente de OBS | `C:\ProgramData\obs-studio\plugins\waveout\bin\64bit\waveout.dll` |
+| Registro del plugin | `%LOCALAPPDATA%\WaveOut\registro.txt` |
+| Registro de la fuente | `%LOCALAPPDATA%\WaveOut\registro_obs.txt` |
 
-Para mandar al cable por otro dispositivo de salida: `%USERPROFILE%\Plugout.txt` con un
+Para mandar al cable por otro dispositivo de salida: `%USERPROFILE%\WaveOut.txt` con un
 trozo del nombre del dispositivo en la primera línea.
 
 ## Cómo funciona
@@ -71,7 +71,7 @@ PYTHONIOENCODING=utf-8 python -I tests/probar_canal.py 16 3000        # en otra 
 bash scripts/empaquetar.sh
 ```
 
-Deja `Plugout\` y `Plugout.zip` en Descargas, con instalador, desinstalador,
+Deja `WaveOut\` y `WaveOut.zip` en Descargas, con instalador, desinstalador,
 LEEME y el código de la fuente de OBS (la GPL obliga a entregarlo). Los textos del paquete
 están en `installer/`.
 
@@ -94,5 +94,5 @@ Licencias: ver `NOTICE.md`.
 - `vst3/enviador.cpp`: anillo sin candados, los dos lectores con remuestreo fino, el hilo
   del canal y la salida WASAPI al cable.
 - `shared/canal.h`: memoria compartida entre el plugin y la fuente de OBS.
-- `obs-source/plugout.c`: la fuente de OBS.
+- `obs-source/waveout.c`: la fuente de OBS.
 - `obs-source/compat/obsconfig.h`: sustituto del archivo que CMake genera al compilar OBS.

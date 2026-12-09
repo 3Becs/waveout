@@ -1,4 +1,4 @@
-# Prueba de «Plugout» sin DAW: Python hace de anfitrión VST3.
+# Prueba de «WaveOut» sin DAW: Python hace de anfitrión VST3.
 # Carga el plugin, le pasa un tono a ritmo de tiempo real y lee el medidor de
 # Windows del cable para comprobar que el audio llega. Al final imprime lo que
 # el plugin dejó en su registro (cortes, colchón, ajuste de reloj).
@@ -13,7 +13,7 @@ from ctypes import (POINTER, Structure, WINFUNCTYPE, byref, c_char, c_double, c_
                     c_uint8, c_uint16, c_uint32, c_uint64, c_void_p, c_wchar_p, cast)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = os.path.join(RAIZ, "build", "Plugout.vst3", "Contents", "x86_64-win", "Plugout.vst3")
+PLUGIN = os.path.join(RAIZ, "build", "WaveOut.vst3", "Contents", "x86_64-win", "WaveOut.vst3")
 args = sys.argv[1:]
 BLOQUE = int(args[0]) if len(args) > 0 else 256
 SEGUNDOS = float(args[1]) if len(args) > 1 else 20.0
@@ -120,7 +120,7 @@ def pico(medidor):
 
 # ---------------------------------------------------------------- anfitrión
 def main():
-    registro = os.path.join(os.environ["LOCALAPPDATA"], "Plugout", "registro.txt")
+    registro = os.path.join(os.environ["LOCALAPPDATA"], "WaveOut", "registro.txt")
     largo_previo = os.path.getsize(registro) if os.path.exists(registro) else 0
 
     mods = medidores()

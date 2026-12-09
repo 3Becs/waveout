@@ -1,5 +1,5 @@
-// «Plugout»: efecto VST3 sin interfaz. Deja pasar el audio intacto y manda
-// una copia a OBS: por memoria compartida a la fuente «Plugout» de OBS y,
+// «WaveOut»: efecto VST3 sin interfaz. Deja pasar el audio intacto y manda
+// una copia a OBS: por memoria compartida a la fuente «WaveOut» de OBS y,
 // si está instalado, también al cable virtual (CABLE Input).
 #include "public.sdk/source/main/pluginfactory.h"
 #include "public.sdk/source/vst/vstaudioeffect.h"
@@ -112,11 +112,11 @@ public:
 BEGIN_FACTORY_DEF ("3Becs", "", "")
 
 DEF_CLASS2 (INLINE_UID_FROM_FUID (kProcesadorUID), PClassInfo::kManyInstances, kVstAudioEffectClass,
-            "Plugout", Vst::kDistributable, Vst::PlugType::kFxTools, "1.2.0", kVstVersionString,
+            "WaveOut", Vst::kDistributable, Vst::PlugType::kFxTools, "1.2.0", kVstVersionString,
             Procesador::createInstance)
 
 DEF_CLASS2 (INLINE_UID_FROM_FUID (kControladorUID), PClassInfo::kManyInstances,
-            kVstComponentControllerClass, "Plugout (control)", 0, "", "1.2.0", kVstVersionString,
+            kVstComponentControllerClass, "WaveOut (control)", 0, "", "1.2.0", kVstVersionString,
             Controlador::createInstance)
 
 END_FACTORY
