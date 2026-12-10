@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Lee el canal de «WaveOut» igual que lo hace la fuente de OBS y dice si el
 # audio llega completo y a tiempo. Sirve para probar el plugin VST3 sin abrir OBS.
 #

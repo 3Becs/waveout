@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Compila «WaveOut»: el plugin VST3 y la fuente de OBS.
 # Uso, desde Git Bash:  bash scripts/compilar.sh
 #
@@ -64,8 +65,12 @@ rm -f "$OBJ/enviador.o" "$OBJ/plugin.o"
 compila "$RAIZ/vst3/enviador.cpp" "$OBJ/enviador.o"
 compila "$RAIZ/vst3/plugin.cpp" "$OBJ/plugin.o"
 
+# Datos de versión (nombre del producto y versión) dentro del binario.
+WINDRES="$(dirname "$CXX")/x86_64-w64-mingw32-windres.exe"
+"$WINDRES" -I "$RAIZ/shared" -O coff -i "$RAIZ/vst3/version.rc" -o "$OBJ/version_vst3.o"
+
 echo "Enlace:"
-"$CXX" -shared -static -s -o "$SAL/WaveOut.vst3" "${OBJETOS[@]}"   -lole32 -luuid -lwinmm -lshell32 -lavrt -ladvapi32
+"$CXX" -shared -static -s -o "$SAL/WaveOut.vst3" "${OBJETOS[@]}" "$OBJ/version_vst3.o"   -lole32 -luuid -lwinmm -lshell32 -lavrt -ladvapi32
 ls -la "$SAL/WaveOut.vst3"
 
 # ---------------------------------------------------------------------------
@@ -81,6 +86,8 @@ mkdir -p "$SALOBS"
 # fuente (obs-source/obs.def). No hace falta tener OBS instalado para compilar.
 "$BIN/dlltool.exe" -m i386:x86-64 -d "$RAIZ/obs-source/obs.def" -l "$SALOBS/libobs.a" -D obs.dll
 
+"$WINDRES" -I "$RAIZ/shared" -O coff -i "$RAIZ/obs-source/version.rc" -o "$OBJ/version_obs.o"
+
 echo "Fuente de OBS:"
-"$CC" -std=c17 -O2 -DNDEBUG -DUNICODE -D_UNICODE -Wall -Wno-unknown-pragmas -Wno-macro-redefined   -I"$RAIZ/obs-source/compat" -I"$LIBOBS" -I"$RAIZ/shared"   -shared -static -s -o "$SALOBS/waveout.dll" "$RAIZ/obs-source/waveout.c"   -L"$SALOBS" -lobs -lavrt -ladvapi32
+"$CC" -std=c17 -O2 -DNDEBUG -DUNICODE -D_UNICODE -Wall -Wno-unknown-pragmas -Wno-macro-redefined   -I"$RAIZ/obs-source/compat" -I"$LIBOBS" -I"$RAIZ/shared"   -shared -static -s -o "$SALOBS/waveout.dll" "$RAIZ/obs-source/waveout.c" "$OBJ/version_obs.o"   -L"$SALOBS" -lobs -lavrt -ladvapi32
 ls -la "$SALOBS/waveout.dll"

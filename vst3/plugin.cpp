@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (c) 2026 3Becs
 // «WaveOut»: efecto VST3 sin interfaz. Deja pasar el audio intacto y manda
 // una copia a OBS: por memoria compartida a la fuente «WaveOut» de OBS y,
 // si está instalado, también al cable virtual (CABLE Input).

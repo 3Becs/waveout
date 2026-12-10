@@ -1,12 +1,14 @@
 # WaveOut
 
 Lleva el audio del Master de un DAW a OBS sin cable virtual ni driver. Antes se llamaba
-«Cubase a OBS»; solo está probado en Cubase, pero es un VST3 estándar. Son dos piezas:
+«Cubase a OBS»; solo está probado en Cubase, pero es un VST3 estándar. Es software libre y
+gratuito (GPL-2.0-or-later), para Windows 10 y 11 de 64 bits y OBS Studio 28 o posterior.
+Son dos piezas:
 
-- **Plugin VST3** (cerrado, de 3Becs): va de último insert en el Master del DAW. Deja
+- **Plugin VST3**: va de último insert en el Master del DAW. Deja
   pasar el audio intacto y manda una copia a OBS por memoria compartida. Si VB-Cable está
   instalado, también la manda a `CABLE Input`, como la versión 1.0.
-- **Fuente de OBS** (GPL, por usar libobs): aparece en OBS como «WaveOut» y entrega
+- **Fuente de OBS**: aparece en OBS como «WaveOut» y entrega
   a OBS lo que llega por la memoria compartida.
 
 ## Dónde queda instalado
@@ -72,21 +74,44 @@ bash scripts/empaquetar.sh
 ```
 
 Deja `WaveOut\` y `WaveOut.zip` en Descargas, con instalador, desinstalador,
-LEEME y el código de la fuente de OBS (la GPL obliga a entregarlo). Los textos del paquete
-están en `installer/`.
+LEEME, la licencia y el código fuente completo. Los textos del paquete están en `installer/`.
+Para desinstalar: `Desinstalar.bat`, incluido en el paquete.
 
 ## Estructura del repositorio
 
 ```
 vst3/        plugin VST3 (plugin.cpp, enviador.cpp)
 shared/      canal.h: formato de la memoria compartida
-obs-source/  fuente de OBS (GPL) y su licencia
+obs-source/  fuente de OBS
 installer/   instalador, desinstalador y textos del paquete
 scripts/     compilar, empaquetar, obtener dependencias
 tests/       pruebas con Python como anfitrión
 ```
 
-Licencias: ver `NOTICE.md`.
+## Licencia
+
+GPL-2.0-or-later; ver `LICENSE` y `NOTICE.md`.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+*Estado: solicitud por enviar; los binarios todavía no salen firmados.*
+
+- Committers and reviewers: [3Becs](https://github.com/3Becs)
+- Approvers: [3Becs](https://github.com/3Becs)
+
+Los binarios se compilan desde este repositorio en GitHub Actions
+(`.github/workflows/compilar.yml`); no se firma nada compilado fuera de ahí.
+
+## Privacy policy
+
+This program will not transfer any information to other networked systems unless
+specifically requested by the user or the person installing or operating it.
+
+WaveOut no usa la red: el audio pasa del DAW a OBS por memoria compartida dentro de la misma
+computadora, y los registros se quedan en `%LOCALAPPDATA%\WaveOut`.
 
 ## Fuentes
 

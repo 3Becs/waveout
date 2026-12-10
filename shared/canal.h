@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (c) 2026 3Becs
 // Canal de «WaveOut»: memoria compartida entre el plugin VST3 (escribe) y la
 // fuente de OBS (lee). Un solo escritor, un solo lector, sin candados.
 //

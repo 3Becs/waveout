@@ -1,22 +1,22 @@
-Codigo fuente de la fuente de OBS "WaveOut"
-================================================
+Codigo fuente de WaveOut
+========================
 
-Licencia: GNU GPL version 2 o posterior (ver COPYING).
+Licencia: GNU GPL version 2 o posterior (ver LICENSE.txt en la carpeta de arriba).
+Repositorio: https://github.com/3Becs/waveout
 
-Archivos:
-  waveout.c   la fuente de OBS
-  canal.h          formato de la memoria compartida por la que llega el audio
-  obsconfig.h      sustituto del archivo que CMake genera al compilar OBS
+Carpetas:
+  vst3/        plugin VST3
+  shared/      canal.h (memoria compartida entre las dos piezas) y datos de version
+  obs-source/  fuente de OBS
+  scripts/     obtener dependencias y compilar
 
-Para compilar hacen falta los encabezados de libobs (carpeta libobs del
-repositorio de OBS Studio, etiqueta 28.0.0 o posterior) y una biblioteca de
-enlace de obs.dll. Con llvm-mingw (clang):
+Para compilar, desde Git Bash en Windows:
 
-  gendef "C:/Program Files/obs-studio/bin/64bit/obs.dll"
-  dlltool -m i386:x86-64 -d obs.def -l libobs.a -D obs.dll
-  x86_64-w64-mingw32-clang -std=c17 -O2 -DNDEBUG -DUNICODE -D_UNICODE \
-    -I. -I<obs-studio>/libobs -shared -static -s -o waveout.dll \
-    waveout.c -L. -lobs -lavrt -ladvapi32
+  bash scripts/obtener_dependencias.sh   (solo la primera vez)
+  bash scripts/compilar.sh
 
-Instalar: copiar waveout.dll a
-  %ProgramData%\obs-studio\plugins\waveout\bin\64bit\
+El primero descarga el VST 3 SDK, miniaudio, los encabezados de OBS 28 y el
+compilador llvm-mingw a la carpeta terceros/. El resultado queda en build/.
+
+Instalar a mano:
+  build/WaveOut.vst3   ->  C:\Program Files\Common Files\VST3  build/obs/waveout.dll ->  %ProgramData%\obs-studio\plugins\waveoutin4bit

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Descarga a terceros/ lo que hace falta para compilar (nada de esto va en el repositorio).
 # Uso, desde Git Bash:  bash scripts/obtener_dependencias.sh
 set -euo pipefail

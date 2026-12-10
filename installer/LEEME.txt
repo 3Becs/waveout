@@ -66,10 +66,14 @@ Cierra OBS y tu DAW, y doble clic en Desinstalar.bat.
 
 Licencias
 ---------
-- Plugin VST3 "WaveOut": (c) 2026 3Becs. Todos los derechos reservados.
-  VST es marca de Steinberg Media Technologies GmbH. Usa el VST 3 SDK
-  (licencia MIT) y miniaudio (dominio publico / MIT-0).
-- Fuente de OBS (OBS\waveout.dll): software libre bajo la licencia
-  GNU GPL version 2 o posterior, igual que OBS Studio. Su codigo fuente
-  completo y el texto de la licencia estan en la carpeta
-  "Codigo fuente de la fuente de OBS". No tiene garantia.
+WaveOut es software libre y gratuito: (c) 2026 3Becs, bajo la licencia
+GNU GPL version 2 o posterior (texto en LICENSE.txt). No tiene garantia.
+El codigo completo esta en la carpeta "Codigo fuente" y en
+https://github.com/3Becs/waveout
+Usa el VST 3 SDK (licencia MIT) y miniaudio (dominio publico / MIT-0).
+VST es marca de Steinberg Media Technologies GmbH.
+
+Privacidad
+----------
+WaveOut no envia ninguna informacion a otros equipos ni a internet. El audio
+solo pasa del DAW a OBS dentro de tu misma computadora.

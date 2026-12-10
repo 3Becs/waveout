@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (c) 2026 3Becs
 // Motor de «WaveOut».
 //
 // El hilo de audio del DAW escribe en un anillo sin candados. De ese anillo

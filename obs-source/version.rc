@@ -1,0 +1,3 @@
+#define ARCHIVO "waveout.dll"
+#define DESCRIPCION "WaveOut (OBS Studio source)"
+#include "version.rc.h"
