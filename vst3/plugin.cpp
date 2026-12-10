@@ -112,11 +112,11 @@ public:
 BEGIN_FACTORY_DEF ("3Becs", "", "")
 
 DEF_CLASS2 (INLINE_UID_FROM_FUID (kProcesadorUID), PClassInfo::kManyInstances, kVstAudioEffectClass,
-            "WaveOut", Vst::kDistributable, Vst::PlugType::kFxTools, "1.2.0", kVstVersionString,
+            "WaveOut", Vst::kDistributable, Vst::PlugType::kFxTools, "1.3.0", kVstVersionString,
             Procesador::createInstance)
 
 DEF_CLASS2 (INLINE_UID_FROM_FUID (kControladorUID), PClassInfo::kManyInstances,
-            kVstComponentControllerClass, "WaveOut (control)", 0, "", "1.2.0", kVstVersionString,
+            kVstComponentControllerClass, "WaveOut (control)", 0, "", "1.3.0", kVstVersionString,
             Controlador::createInstance)
 
 END_FACTORY

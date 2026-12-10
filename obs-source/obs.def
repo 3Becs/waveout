@@ -7,3 +7,8 @@ blog
 bmalloc
 obs_register_source_s
 obs_source_output_audio
+obs_properties_add_button
+obs_properties_add_text
+obs_properties_create
+obs_property_text_set_info_type
+obs_source_update_properties

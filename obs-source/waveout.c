@@ -18,7 +18,7 @@
 
 OBS_DECLARE_MODULE()
 
-#define VERSION_FUENTE "1.2.0"
+#define VERSION_FUENTE "1.3.0"
 #define TROZO 1024u               /* cuadros por entrega a OBS como máximo */
 #define SEGUNDOS_ENTRE_INFORMES 30 /* cada cuánto se anota el estado */
 
@@ -32,11 +32,26 @@ MODULE_EXPORT const char *obs_module_description(void)
 	return "Recibe el audio del plugin VST3 «WaveOut» sin cable virtual.";
 }
 
+/* Lo que se ve en la ventana de propiedades de la fuente. */
+enum { ESTADO_SIN_PLUGIN = 0, ESTADO_SILENCIO = 1, ESTADO_SONANDO = 2 };
+#define UMBRAL_SONIDO 0.0001f /* unos -80 dBFS: por debajo se cuenta como silencio */
+
 struct fuente {
 	obs_source_t *source;
 	HANDLE hilo;
 	HANDLE parar;
+	volatile LONG estado;
+	volatile LONG frecuencia;
 };
+
+/* Lo llama el hilo lector. Si el estado cambia, OBS vuelve a pintar la ventana
+ * de propiedades (si está abierta). */
+static void poner_estado(struct fuente *f, LONG estado, uint32_t frecuencia)
+{
+	InterlockedExchange(&f->frecuencia, (LONG)frecuencia);
+	if (InterlockedExchange(&f->estado, estado) != estado)
+		obs_source_update_properties(f->source);
+}
 
 /* Registro corto en %LOCALAPPDATA%\WaveOut\registro_obs.txt. */
 static void anotar(const char *formato, ...)
@@ -100,6 +115,7 @@ static DWORD WINAPI hilo_lector(LPVOID parametro)
 	float pico = 0.f;
 	double atraso_suma = 0.0, atraso_max = 0.0;
 	int64_t informe_qpc;
+	int64_t sonido_qpc = 0; /* última vez que llegó algo audible */
 
 	memset(&canal, 0, sizeof(canal));
 	QueryPerformanceFrequency(&qf);
@@ -127,12 +143,15 @@ static DWORD WINAPI hilo_lector(LPVOID parametro)
 		if (WaitForMultipleObjects(2, esperas, FALSE, 50) == WAIT_OBJECT_0)
 			break;
 
-		if (!canal_foto(&canal, &foto))
+		if (!canal_foto(&canal, &foto)) {
+			poner_estado(f, ESTADO_SIN_PLUGIN, 0);
 			continue;
+		}
 
 		ahora = qpc_ahora();
 		vivo = foto.duenio != 0 && foto.frecuencia >= 8000 && (ahora - foto.latido_qpc) < qf.QuadPart;
 		if (!vivo) {
+			poner_estado(f, ESTADO_SIN_PLUGIN, 0);
 			if (enganchado) {
 				enganchado = 0;
 				anotar("PAUSA: el plugin del DAW dejo de enviar");
@@ -151,6 +170,7 @@ static DWORD WINAPI hilo_lector(LPVOID parametro)
 			pico = 0.f;
 			atraso_suma = atraso_max = 0.0;
 			informe_qpc = ahora;
+			sonido_qpc = 0;
 			anotar("INICIO: recibiendo del DAW a %u Hz", foto.frecuencia);
 			blog(LOG_INFO, "[waveout] recibiendo del DAW a %u Hz", foto.frecuencia);
 			continue;
@@ -201,6 +221,8 @@ static DWORD WINAPI hilo_lector(LPVOID parametro)
 					pico = fabsf(izq);
 				if (fabsf(der) > pico)
 					pico = fabsf(der);
+				if (fabsf(izq) > UMBRAL_SONIDO || fabsf(der) > UMBRAL_SONIDO)
+					sonido_qpc = ahora;
 			}
 
 			memset(&audio, 0, sizeof(audio));
@@ -222,6 +244,10 @@ static DWORD WINAPI hilo_lector(LPVOID parametro)
 			leidos += n;
 			nuevos -= n;
 		}
+
+		/* Medio segundo sin nada audible ya cuenta como silencio. */
+		poner_estado(f, (sonido_qpc && ahora - sonido_qpc < qf.QuadPart / 2) ? ESTADO_SONANDO : ESTADO_SILENCIO,
+			     foto.frecuencia);
 
 		if (ahora - informe_qpc > qf.QuadPart * SEGUNDOS_ENTRE_INFORMES) {
 			anotar("ESTADO: %u bloques  %.1f s de audio  pico %.3f  atraso medio %.2f ms  maximo %.2f ms  "
@@ -286,6 +312,52 @@ static void *fuente_crear(obs_data_t *ajustes, obs_source_t *source)
 	return f;
 }
 
+static bool boton_actualizar(obs_properties_t *props, obs_property_t *boton, void *datos)
+{
+	struct fuente *f = datos;
+	UNUSED_PARAMETER(props);
+	UNUSED_PARAMETER(boton);
+	obs_source_update_properties(f->source);
+	return false;
+}
+
+/* Ventana de propiedades: un aviso grande y de color con el estado. Se vuelve a
+ * pintar sola cuando el estado cambia; el botón es por si acaso. */
+static obs_properties_t *fuente_propiedades(void *datos)
+{
+	struct fuente *f = datos;
+	obs_properties_t *props = obs_properties_create();
+	const LONG estado = f ? f->estado : ESTADO_SIN_PLUGIN;
+	char titulo[256], detalle[256];
+	obs_property_t *p;
+
+	if (estado == ESTADO_SONANDO) {
+		snprintf(titulo, sizeof(titulo),
+			 "<span style='font-size:18pt; font-weight:bold; color:#2ecc40;'>● RECIBIENDO AUDIO</span>");
+		snprintf(detalle, sizeof(detalle), "El DAW está enviando sonido a %ld Hz.", (long)f->frecuencia);
+	} else if (estado == ESTADO_SILENCIO) {
+		snprintf(titulo, sizeof(titulo),
+			 "<span style='font-size:18pt; font-weight:bold; color:#f0b400;'>● CONECTADO, EN SILENCIO</span>");
+		snprintf(detalle, sizeof(detalle),
+			 "El plugin está activo (%ld Hz) pero no llega sonido: dale reproducir en el DAW.",
+			 (long)f->frecuencia);
+	} else {
+		snprintf(titulo, sizeof(titulo),
+			 "<span style='font-size:18pt; font-weight:bold; color:#e03131;'>● SIN CONEXIÓN</span>");
+		snprintf(detalle, sizeof(detalle),
+			 "No se encuentra el plugin: abre tu DAW y pon WaveOut como último insert del Master.");
+	}
+
+	p = obs_properties_add_text(props, "estado", titulo, OBS_TEXT_INFO);
+	p = obs_properties_add_text(props, "detalle", detalle, OBS_TEXT_INFO);
+	obs_property_text_set_info_type(p, estado == ESTADO_SONANDO  ? OBS_TEXT_INFO_NORMAL
+					   : estado == ESTADO_SILENCIO ? OBS_TEXT_INFO_WARNING
+								       : OBS_TEXT_INFO_ERROR);
+	obs_properties_add_button(props, "actualizar", "Actualizar", boton_actualizar);
+	obs_properties_add_text(props, "version", "WaveOut " VERSION_FUENTE, OBS_TEXT_INFO);
+	return props;
+}
+
 static struct obs_source_info fuente_info = {
 	.id = "waveout",
 	.type = OBS_SOURCE_TYPE_INPUT,
@@ -293,6 +365,7 @@ static struct obs_source_info fuente_info = {
 	.get_name = fuente_nombre,
 	.create = fuente_crear,
 	.destroy = fuente_destruir,
+	.get_properties = fuente_propiedades,
 	.icon_type = OBS_ICON_TYPE_AUDIO_INPUT,
 };
 

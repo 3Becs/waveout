@@ -1,4 +1,4 @@
-WAVEOUT  -  version 1.2  (Windows 64 bits)
+WAVEOUT  -  version 1.3  (Windows 64 bits)
 ==========================================
 
 Para que sirve
@@ -34,6 +34,9 @@ Uso
    la lista: Estudio -> Administrador de plugins -> Actualizar.
 2. En OBS: Fuentes -> + -> "WaveOut".
    El medidor de esa fuente se mueve en cuanto el DAW reproduce.
+   Para ver si esta recibiendo: doble clic en la fuente (Propiedades). Un
+   aviso de color dice RECIBIENDO AUDIO (verde), CONECTADO, EN SILENCIO
+   (amarillo) o SIN CONEXION (rojo), y cambia solo.
 3. Usa una sola instancia del plugin. Si pones dos, solo la primera
    envia a OBS.
 
