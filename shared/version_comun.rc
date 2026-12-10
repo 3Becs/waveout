@@ -2,7 +2,8 @@
 // Datos de versión que Windows muestra en Propiedades > Detalles de cada binario.
 // Los incluyen vst3/version.rc y obs-source/version.rc, que definen ARCHIVO y DESCRIPCION.
 // Al cambiar de versión: aquí, en vst3/plugin.cpp y en obs-source/waveout.c.
-// Sin encabezados de Windows: los valores van en número para no depender de ellos.
+// Sin encabezados de Windows: los valores van en número. El nombre no puede acabar en .h:
+// el compilador de recursos ignora lo que viene de archivos .h.
 #define VERSION_NUM 1,2,0,0
 #define VERSION_TXT "1.2.0"
 
