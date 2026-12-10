@@ -19,4 +19,5 @@ El primero descarga el VST 3 SDK, miniaudio, los encabezados de OBS 28 y el
 compilador llvm-mingw a la carpeta terceros/. El resultado queda en build/.
 
 Instalar a mano:
-  build/WaveOut.vst3   ->  C:\Program Files\Common Files\VST3  build/obs/waveout.dll ->  %ProgramData%\obs-studio\plugins\waveoutin4bit
+  build/WaveOut.vst3    ->  C:\Program Files\Common Files\VST3\
+  build/obs/waveout.dll ->  %ProgramData%\obs-studio\plugins\waveout\bin\64bit\

@@ -91,3 +91,6 @@ mkdir -p "$SALOBS"
 echo "Fuente de OBS:"
 "$CC" -std=c17 -O2 -DNDEBUG -DUNICODE -D_UNICODE -Wall -Wno-unknown-pragmas -Wno-macro-redefined   -I"$RAIZ/obs-source/compat" -I"$LIBOBS" -I"$RAIZ/shared"   -shared -static -s -o "$SALOBS/waveout.dll" "$RAIZ/obs-source/waveout.c" "$OBJ/version_obs.o"   -L"$SALOBS" -lobs -lavrt -ladvapi32
 ls -la "$SALOBS/waveout.dll"
+
+# Deja a la vista los recursos de versión que quedaron dentro de cada binario.
+"$BIN/llvm-readobj.exe" --coff-resources "$SAL/WaveOut.vst3" "$SALOBS/waveout.dll" | grep -E "^File:|Type:|Name:|Total" || true

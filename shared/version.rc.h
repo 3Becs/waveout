@@ -2,19 +2,18 @@
 // Datos de versión que Windows muestra en Propiedades > Detalles de cada binario.
 // Los incluyen vst3/version.rc y obs-source/version.rc, que definen ARCHIVO y DESCRIPCION.
 // Al cambiar de versión: aquí, en vst3/plugin.cpp y en obs-source/waveout.c.
-#include <winver.h>
-
+// Sin encabezados de Windows: los valores van en número para no depender de ellos.
 #define VERSION_NUM 1,2,0,0
 #define VERSION_TXT "1.2.0"
 
-VS_VERSION_INFO VERSIONINFO
+1 VERSIONINFO
 FILEVERSION VERSION_NUM
 PRODUCTVERSION VERSION_NUM
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
-FILEOS VOS_NT_WINDOWS32
-FILETYPE VFT_DLL
-FILESUBTYPE VFT2_UNKNOWN
+FILEOS 0x40004L
+FILETYPE 0x2L
+FILESUBTYPE 0x0L
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
