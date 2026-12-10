@@ -11,7 +11,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -25,6 +25,9 @@ jobs:
           key: terceros-${{ hashFiles('scripts/obtener_dependencias.sh') }}
 
       - name: Obtener dependencias
+        timeout-minutes: 8
+        env:
+          GIT_TERMINAL_PROMPT: '0'
         run: bash scripts/obtener_dependencias.sh
 
       - name: Compilar

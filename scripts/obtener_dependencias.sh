@@ -17,7 +17,7 @@ fi
 if [ ! -f "$T/miniaudio/miniaudio.h" ]; then
   echo "miniaudio 0.11.26"
   mkdir -p "$T/miniaudio"
-  curl -fL -o "$T/miniaudio/miniaudio.h" \
+  curl -fL --retry 3 --connect-timeout 20 --max-time 300 -o "$T/miniaudio/miniaudio.h" \
       https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/miniaudio.h
 fi
 
@@ -34,7 +34,7 @@ fi
 if ! ls "$T"/llvm-mingw-2025/llvm-mingw-*/bin/x86_64-w64-mingw32-clang++.exe >/dev/null 2>&1; then
   echo "llvm-mingw 20251216 (ucrt, x86_64)"
   mkdir -p "$T/llvm-mingw-2025"
-  curl -fL -o "$T/llvm-mingw-2025/llvm.zip" \
+  curl -fL --retry 3 --connect-timeout 20 --max-time 300 -o "$T/llvm-mingw-2025/llvm.zip" \
       https://github.com/mstorsjo/llvm-mingw/releases/download/20251216/llvm-mingw-20251216-ucrt-x86_64.zip
   powershell -NoProfile -Command "Expand-Archive -Force '$(cygpath -w "$T/llvm-mingw-2025/llvm.zip")' '$(cygpath -w "$T/llvm-mingw-2025")'"
   rm -f "$T/llvm-mingw-2025/llvm.zip"
