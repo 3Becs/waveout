@@ -36,6 +36,15 @@ jobs:
       - name: Prueba de carga del VST3
         run: python -I tests/cargar.py
 
+      - name: Datos de versión de los binarios
+        shell: pwsh
+        run: |
+          foreach ($f in 'build/WaveOut.vst3/Contents/x86_64-win/WaveOut.vst3', 'build/obs/waveout.dll') {
+            $v = (Get-Item $f).VersionInfo
+            "{0}: {1} {2}" -f $f, $v.ProductName, $v.ProductVersion
+            if ($v.ProductName -ne 'WaveOut' -or -not $v.ProductVersion) { throw "Faltan datos de versión en $f" }
+          }
+
       - name: Empaquetar
         run: bash scripts/empaquetar.sh "$RUNNER_TEMP/paquete"
 

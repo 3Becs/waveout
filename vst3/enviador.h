@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (c) 2026 3Becs
 // Enviador: recibe el audio del hilo del DAW y lo saca por un dispositivo de
 // Windows (el cable virtual) desde su propio hilo, sin frenar nunca al DAW.
 #pragma once

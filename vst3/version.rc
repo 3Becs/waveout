@@ -1,0 +1,3 @@
+#define ARCHIVO "WaveOut.vst3"
+#define DESCRIPCION "WaveOut (VST3 plugin)"
+#include "version_comun.rc"

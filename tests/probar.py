@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Prueba de «WaveOut» sin DAW: Python hace de anfitrión VST3.
 # Carga el plugin, le pasa un tono a ritmo de tiempo real y lee el medidor de
 # Windows del cable para comprobar que el audio llega. Al final imprime lo que

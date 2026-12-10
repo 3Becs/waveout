@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Prueba mínima: carga el VST3 compilado y lista las clases de su fábrica.
 # Uso:  python -I tests/cargar.py   (no necesita dispositivos de audio)
 import ctypes, os, sys
